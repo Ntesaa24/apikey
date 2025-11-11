@@ -18,3 +18,28 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'))
 })
 
+// Generate API Key
+app.post('/create', (req, res) => {
+  const apiKey = 'sk-sm-v1-' + crypto.randomBytes(16).toString('hex').toUpperCase()
+  myApiKey = apiKey // <-- Simpan di variabel
+  res.json({ apiKey })
+})
+
+// Cek validitas API Key
+app.post('/cekapi', (req, res) => {
+  const userKey = req.body.apiKey // API key yang dikirim dari frontend
+
+  if (!userKey) {
+    return res.status(400).json({ valid: false, message: "API Key tidak boleh kosong" })
+  }
+
+  if (userKey === myApiKey) {
+    return res.json({ valid: true, message: "API Key valid" })
+  }
+
+  return res.json({ valid: false, message: "API Key tidak valid" })
+})
+
+app.listen(port, () => {
+  console.log(`Server berjalan di http://localhost:${port}`)
+})
